@@ -271,6 +271,8 @@ VALUES
 GRANT SELECT
 ON usuarioAlmacen
 TO inventory_manager;
+GRANT SELECT ON usuarioAlmacen
+TO db_admin;
 
 ALTER TABLE inventario
 ENABLE ROW LEVEL SECURITY;
