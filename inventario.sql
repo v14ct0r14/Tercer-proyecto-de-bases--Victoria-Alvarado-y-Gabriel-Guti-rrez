@@ -203,7 +203,11 @@ GRANT USAGE ON SCHEMA public
 TO inventory_manager;
 
 GRANT SELECT, INSERT, UPDATE
-ON producto, inventario
+ON producto
+TO inventory_manager;
+
+GRANT SELECT
+ON inventario
 TO inventory_manager;
 
 GRANT SELECT
@@ -849,6 +853,13 @@ CREATE TABLE detalleTransferencia (
 
     UNIQUE (idTransferencia, idProducto)
 );
+GRANT ALL PRIVILEGES
+ON venta, detalleVenta, transferencia, detalleTransferencia
+TO db_admin;
+
+GRANT USAGE, SELECT
+ON ALL SEQUENCES IN SCHEMA public
+TO db_admin;
 
 ALTER TABLE venta ENABLE ROW LEVEL SECURITY;
 ALTER TABLE detalleventa ENABLE ROW LEVEL SECURITY;
@@ -907,6 +918,17 @@ WITH CHECK (
           AND ua.nombreUsuario = CURRENT_USER
     )
 );
+CREATE POLICY rls_venta_admin
+ON venta
+FOR SELECT
+TO db_admin
+USING (true);
+
+CREATE POLICY rls_detalleventa_admin
+ON detalleventa
+FOR SELECT
+TO db_admin
+USING (true);
 
 REVOKE ALL ON venta, detalleventa
 FROM PUBLIC, inventory_manager, auditor;
@@ -1126,6 +1148,18 @@ ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE detalleTransferencia
 ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY rls_transferencia_admin
+ON transferencia
+FOR SELECT
+TO db_admin
+USING (true);
+
+CREATE POLICY rls_detalletransferencia_admin
+ON detalletransferencia
+FOR SELECT
+TO db_admin
+USING (true);
 
 REVOKE ALL ON transferencia, detalleTransferencia
 FROM PUBLIC, inventory_manager, auditor;
@@ -1378,12 +1412,3 @@ REVOKE ALL ON PROCEDURE sp_transferir_inventario(
 GRANT EXECUTE ON PROCEDURE sp_transferir_inventario(
     INT, INT, JSONB
 ) TO inventory_manager, db_admin;
---------
-
-GRANT SELECT, INSERT, UPDATE
-ON producto
-TO inventory_manager;
-GRANT SELECT
-ON inventario
-TO inventory_manager;
-----
